@@ -265,7 +265,29 @@ class _HistoryPageState extends State<HistoryPage> {
                     ],
                   ),
                 ),
-                _buildScoreBadge(scoreInt),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: () => _confirmDelete(session['id'] as int),
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFEE2E2),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(
+                          Icons.delete_outline,
+                          size: 18,
+                          color: Color(0xFFDC2626),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _buildScoreBadge(scoreInt),
+                  ],
+                ),
               ],
             ),
             const SizedBox(height: 20),
@@ -374,6 +396,35 @@ class _HistoryPageState extends State<HistoryPage> {
         ),
       ),
     );
+  }
+
+  // ── Delete Confirmation ────────────────────────────────────────────
+  Future<void> _confirmDelete(int sessionId) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Session'),
+        content: const Text(
+          'Are you sure you want to delete this session? This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: const Color(0xFFDC2626)),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      await InterviewService.deleteSession(sessionId);
+      _loadSessions();
+    }
   }
 
   // ── Helpers ─────────────────────────────────────────────────────────
