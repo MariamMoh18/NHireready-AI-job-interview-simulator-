@@ -33,10 +33,10 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
 
   static const Map<String, List<String>> _targetPositionsMap = {
     'Technology': [
-      'Junior Backend Developer',
+      'Backend Developer',
       'AI & Computer Vision Engineer',
-      'Junior Mobile Developer (Flutter)',
-      'Junior Frontend Developer (React)',
+      'Mobile Developer (Flutter)',
+      'Frontend Developer (React)',
     ],
     'Design': [
       'Graphic Design',

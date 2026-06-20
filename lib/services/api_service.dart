@@ -13,7 +13,7 @@ class ApiService {
   // Android emulator reaches the host machine via 10.0.2.2.
   // For a physical device use your PC's LAN IP (e.g. http://192.168.1.10:5000);
   // for the iOS simulator use http://localhost:5000.
-  static const String _deviceUrl = 'http://192.168.1.15:5000';
+  static const String _deviceUrl = 'http://192.168.1.13:5000';
 
   static String? _storedUrl;
 

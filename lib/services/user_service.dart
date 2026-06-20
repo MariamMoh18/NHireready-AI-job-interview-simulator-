@@ -89,13 +89,13 @@ class UserService {
   }
 
   /// Maps a target role string to the closest backend JobPosition id.
-  /// Defaults to 1 (Junior Backend Developer) when no match exists.
+  /// Defaults to 1 (Backend Developer) when no match exists.
   static int mapRoleToPositionId(String role) {
     const exact = <String, int>{
-      'Junior Backend Developer': 1,
+      'Backend Developer': 1,
       'AI & Computer Vision Engineer': 2,
-      'Junior Mobile Developer (Flutter)': 3,
-      'Junior Frontend Developer (React)': 4,
+      'Mobile Developer (Flutter)': 3,
+      'Frontend Developer (React)': 4,
       'Graphic Design': 5,
       'UI/UX Designer': 6,
       'Motion Graphic Designer': 7,

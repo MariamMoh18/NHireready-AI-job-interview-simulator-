@@ -12,6 +12,20 @@ class InterviewDurationPage extends StatefulWidget {
 
 class _InterviewDurationPageState extends State<InterviewDurationPage> {
   String? _selectedSession;
+  String _targetRole = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTargetRole();
+  }
+
+  Future<void> _loadTargetRole() async {
+    final role = await UserService.getTargetRole();
+    if (mounted) {
+      setState(() => _targetRole = role != 'Not Set' ? role : '');
+    }
+  }
 
   /// Resolves the backend [JobPosition.id] for the user's saved target role.
   ///
@@ -52,6 +66,10 @@ class _InterviewDurationPageState extends State<InterviewDurationPage> {
                   children: [
                     _buildProgressBar(),
                     const SizedBox(height: 24),
+                    if (_targetRole.isNotEmpty) ...[
+                      _buildTargetPosition(),
+                      const SizedBox(height: 24),
+                    ],
                     _buildTitleSection(),
                     const SizedBox(height: 24),
                     _buildSessionCard(
@@ -137,6 +155,320 @@ class _InterviewDurationPageState extends State<InterviewDurationPage> {
     );
   }
 
+  Widget _buildTargetPosition() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE5E7EB)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: const Color(0xFF1E83FF).withOpacity(0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(
+              Icons.work_outline,
+              color: Color(0xFF1E83FF),
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Target Position',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    fontFamily: 'Inter',
+                    color: Color(0xFF9CA3AF),
+                    height: 1,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _targetRole,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    fontFamily: 'Poppins',
+                    color: Color(0xFF374151),
+                    height: 1.125,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: _editTargetPosition,
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1E83FF).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(
+                Icons.edit_outlined,
+                size: 18,
+                color: Color(0xFF1E83FF),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _editTargetPosition() async {
+    final currentField = await UserService.getJobField();
+    final currentRole = await UserService.getTargetRole();
+    if (!mounted) return;
+
+    final _jobFields = ['Technology', 'Design', 'Engineering', 'Marketing'];
+    const _targetPositionsMap = <String, List<String>>{
+      'Technology': [
+        'Backend Developer',
+        'AI & Computer Vision Engineer',
+        'Mobile Developer (Flutter)',
+        'Frontend Developer (React)',
+      ],
+      'Design': [
+        'Graphic Design',
+        'UI/UX Designer',
+        'Motion Graphic Designer',
+        '3D Designer',
+      ],
+      'Engineering': [
+        'Petroleum Engineer',
+        'Civil Engineer',
+        'Electrical Engineer',
+        'Mechanical Engineer',
+      ],
+      'Marketing': [
+        'Marketing Specialist',
+        'Digital Marketing',
+        'Business Analyst',
+        'HR Specialist',
+      ],
+    };
+
+    String? selectedField = currentField != 'Not Set' ? currentField : null;
+    String? selectedRole = currentRole != 'Not Set' ? currentRole : null;
+
+    await showDialog(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return Dialog(
+              backgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Edit Target Position',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: 'Poppins',
+                        color: Color(0xFF374151),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    // Job Field Dropdown
+                    _buildDialogDropdown(
+                      label: 'Job',
+                      value: selectedField,
+                      items: _jobFields,
+                      hint: 'Select Job field',
+                      onChanged: (v) {
+                        setDialogState(() {
+                          selectedField = v;
+                          selectedRole = null;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    // Target Position Dropdown
+                    _buildDialogDropdown(
+                      label: 'Target Position',
+                      value: selectedRole,
+                      items: selectedField != null
+                          ? _targetPositionsMap[selectedField]!
+                          : <String>[],
+                      hint: 'Select Target Position',
+                      onChanged: (v) {
+                        setDialogState(() => selectedRole = v);
+                      },
+                    ),
+                    const SizedBox(height: 28),
+                    // Actions
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFF6B7280),
+                              side: const BorderSide(color: Color(0xFFD1D5DB)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(100),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                            ),
+                            child: const Text(
+                              'Cancel',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                fontFamily: 'Inter',
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(100),
+                              gradient: const LinearGradient(
+                                colors: [
+                                  Color(0xFF1E83FF),
+                                  Color(0xFF0066CC),
+                                ],
+                                begin: Alignment.centerLeft,
+                                end: Alignment.centerRight,
+                              ),
+                            ),
+                            child: ElevatedButton(
+                              onPressed: selectedRole != null
+                                  ? () async {
+                                      await UserService.saveJobField(
+                                          selectedField!);
+                                      final posId =
+                                          UserService.mapRoleToPositionId(
+                                              selectedRole!);
+                                      await UserService.saveTargetRole(
+                                          selectedRole!,
+                                          positionId: posId);
+                                      if (ctx.mounted) Navigator.pop(ctx);
+                                      _loadTargetRole();
+                                    }
+                                  : null,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                shadowColor: Colors.transparent,
+                                disabledBackgroundColor:
+                                    const Color(0xFFD1D5DB),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(100),
+                                ),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 14),
+                              ),
+                              child: const Text(
+                                'Save',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  Widget _buildDialogDropdown({
+    required String label,
+    required String? value,
+    required List<String> items,
+    required String hint,
+    required ValueChanged<String> onChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            fontFamily: 'Inter',
+            color: Color(0xFF374151),
+          ),
+        ),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          value: value,
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: const Color(0xFFF3F4F6),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(100),
+              borderSide: BorderSide.none,
+            ),
+            hintText: hint,
+            hintStyle: const TextStyle(
+              color: Color(0xFF9CA3AF),
+              fontSize: 14,
+              fontFamily: 'Inter',
+            ),
+          ),
+          style: const TextStyle(
+            color: Color(0xFF374151),
+            fontSize: 14,
+            fontFamily: 'Inter',
+            fontWeight: FontWeight.w500,
+          ),
+          icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF6B7280)),
+          dropdownColor: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          items: items.map((item) {
+            return DropdownMenuItem(
+              value: item,
+              child: Text(item),
+            );
+          }).toList(),
+          onChanged: items.isNotEmpty ? (v) => onChanged(v!) : null,
+        ),
+      ],
+    );
+  }
+
   Widget _buildProgressBar() {
     return const InterviewProgressBar(fraction: 0.5);
   }
@@ -161,8 +493,6 @@ class _InterviewDurationPageState extends State<InterviewDurationPage> {
       ],
     );
   }
-
-
 
   Widget _buildSessionCard({
     required String title,
