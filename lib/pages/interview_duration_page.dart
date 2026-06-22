@@ -265,6 +265,19 @@ class _InterviewDurationPageState extends State<InterviewDurationPage> {
     String? selectedField = currentField != 'Not Set' ? currentField : null;
     String? selectedRole = currentRole != 'Not Set' ? currentRole : null;
 
+    // Validate stored values still exist in the current options
+    if (selectedField != null && !_jobFields.contains(selectedField)) {
+      selectedField = null;
+    }
+    if (selectedRole != null) {
+      final validRoles = selectedField != null
+          ? _targetPositionsMap[selectedField]!
+          : <String>[];
+      if (!validRoles.contains(selectedRole)) {
+        selectedRole = null;
+      }
+    }
+
     await showDialog(
       context: context,
       builder: (ctx) {
